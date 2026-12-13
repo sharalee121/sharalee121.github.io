@@ -100,7 +100,13 @@ main{max-width:850px;margin:auto;padding:18px 14px 40px}.top{display:flex;align-
       let d; try { d = JSON.parse(ev.data); } catch(e) { return; }
       if (d.error) { setStatus('API: ' + d.error.message); return; }
       if (d.msg_type === 'active_symbols') {
-        symbols = (d.active_symbols || []).filter(x => x && x.symbol && x.is_trading_suspended !== 1);
+        symbols = (d.active_symbols || [])
+  .filter(x => x && (x.underlying_symbol || x.symbol) && x.is_trading_suspended !== 1)
+  .map(x => ({
+    ...x,
+    symbol: x.underlying_symbol || x.symbol,
+    display_name: x.underlying_symbol_name || x.display_name || x.underlying_symbol || x.symbol
+  }));
         renderMarkets();
         setStatus('Connected · ' + symbols.length + ' available markets', true);
         if (running) beginScan();
