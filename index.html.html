@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>Deriv Signal Scanner</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101d2e;--panel2:#16263a;--line:#263b52;--muted:#9eb0c5;--text:#f3f7fb;--green:#16c784;--red:#ea5455;--gold:#f2c14e;--blue:#4da3ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#081321,#0b1726 55%,#07111f);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:850px;margin:auto;padding:18px 14px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.brand{display:flex;gap:11px;align-items:center}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#18b981,#087b68);display:grid;place-items:center;font-size:24px;font-weight:900}.brand h1{font-size:19px;margin:0}.brand p{font-size:12px;color:var(--muted);margin:3px 0 0}.pill{border:1px solid var(--line);border-radius:30px;padding:7px 10px;color:var(--muted);font-size:12px;white-space:nowrap}.card{background:rgba(16,29,46,.96);border:1px solid var(--line);border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 8px 30px #0002}.section-title{font-weight:800;font-size:14px;letter-spacing:.06em;margin:0 0 13px}.field{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}select,input{width:100%;background:#0b1726;color:var(--text);border:1px solid #344b64;border-radius:11px;padding:12px;font-size:15px;min-height:45px}button{border:0;border-radius:12px;padding:13px 15px;font-size:14px;font-weight:800;cursor:pointer}.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.start{background:#13b981;color:#041b14}.stop{background:#c83d48;color:white}.secondary{background:#20344b;color:#e9f3ff}.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin-top:12px}.dot{width:9px;height:9px;border-radius:50%;background:#74849a}.dot.on{background:var(--green);box-shadow:0 0 10px #16c78488}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#0b1726;border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:19px;margin-top:5px}.signal{border-radius:14px;padding:15px;background:#0b1726;border:1px solid var(--line)}.signal strong{font-size:22px;letter-spacing:.04em}.buy{color:var(--green)}.sell{color:#ff7378}.wait{color:var(--gold)}.muted{color:var(--muted)}.hint{font-size:12px;line-height:1.5;color:var(--muted)}.markets{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:5px;background:#0b1726}.market{display:flex;gap:10px;align-items:center;padding:9px;border-bottom:1px solid #203146;font-size:13px}.market:last-child{border:0}.market input{width:18px;min-height:18px;height:18px;accent-color:#13b981}.market span{flex:1}.market small{color:var(--muted)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}.toolbar button{padding:8px 10px;font-size:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px;min-width:500px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #26394d}th{color:var(--muted);font-weight:600}.tag{border-radius:20px;padding:4px 8px;font-weight:800;font-size:10px}.tag.buy{background:#103d32}.tag.sell{background:#431f2a}.tag.wait{background:#40351a}.history-item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #26394d;font-size:12px}.history-item:last-child{border:0}.footer{text-align:center;color:#7e91a8;font-size:11px;line-height:1.6;margin:18px 8px}.hidden{display:none!important}
+@media(min-width:650px){.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid2 .card{margin:0}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="brand"><div class="logo">↗</div><div><h1>DERIV SIGNAL SCANNER</h1><p>Live market pulse · Manual trading only</p></div></div>
+    <div class="pill" id="connectionPill">Offline</div>
+  </header>
+
+  <section class="card">
+    <h2 class="section-title">SCANNER CONTROLS</h2>
+    <label class="field" for="category">MARKET TYPE</label>
+    <select id="category">
+      <option value="all">All available markets</option>
+      <option value="synthetic">Derived / Synthetic indices</option>
+      <option value="forex">Forex</option>
+      <option value="commodities">Commodities</option>
+      <option value="indices">Stock indices</option>
+      <option value="crypto">Cryptocurrencies</option>
+    </select>
+    <label class="field" for="search">FIND A MARKET</label>
+    <input id="search" type="search" placeholder="Search e.g. Volatility 50, Gold, EUR/USD">
+    <div class="toolbar">
+      <button class="secondary" id="selectVisible">Select visible</button>
+      <button class="secondary" id="clearSelected">Clear selection</button>
+      <span class="pill" id="selectedCount">0 selected</span>
+    </div>
+    <div class="markets" id="marketList"><p class="hint" style="padding:10px">Connect to load Deriv's currently available markets.</p></div>
+    <p class="hint">For stable scanning on an iPhone, select up to 8 markets at a time. You can change your selection and scan another group. “All markets” means the full available list is searchable, not that hundreds of streams run simultaneously.</p>
+    <div class="btnrow"><button class="start" id="startBtn">▶ START SCANNER</button><button class="stop" id="stopBtn">■ STOP</button></div>
+    <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Not connected</span></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2 class="section-title">LIVE MARKET PULSE</h2>
+      <div class="signal"><div class="muted" style="font-size:11px;margin-bottom:7px">LATEST CONFIRMED SIGNAL</div><strong class="wait" id="latestSignal">WAITING</strong><div class="hint" id="latestDetail" style="margin-top:7px">Start the scanner to monitor your selected markets.</div></div>
+      <div class="stats" style="margin-top:10px">
+        <div class="stat"><small>BUY signals</small><strong class="buy" id="buyCount">0</strong></div>
+        <div class="stat"><small>SELL signals</small><strong class="sell" id="sellCount">0</strong></div>
+        <div class="stat"><small>Markets live</small><strong id="liveCount">0</strong></div>
+      </div>
+    </section>
+    <section class="card">
+      <h2 class="section-title">SIGNAL RULES</h2>
+      <p class="hint"><b class="buy">BUY</b> — EMA 9 above EMA 21, RSI 14 above 50, and MACD above its signal line.</p>
+      <p class="hint"><b class="sell">SELL</b> — EMA 9 below EMA 21, RSI 14 below 50, and MACD below its signal line.</p>
+      <p class="hint">Signals are evaluated using 1-minute candles. A signal is recorded only when the direction changes, to reduce repeated alerts.</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2 class="section-title">MARKET SCAN RESULTS</h2>
+    <div class="tablewrap"><table><thead><tr><th>MARKET</th><th>LIVE PRICE</th><th>RSI</th><th>TREND</th><th>SIGNAL</th></tr></thead><tbody id="results"><tr><td colspan="5" class="muted">No markets scanned yet.</td></tr></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">SIGNAL HISTORY</h2>
+    <div id="history"><p class="hint">Your detected signals will appear here.</p></div>
+    <button class="secondary" id="clearHistory" style="margin-top:10px">Clear signal history</button>
+  </section>
+  <p class="footer">Market data is received from Deriv's public API. This tool provides indicator-based information only; it does not place trades, guarantee accuracy, or provide investment advice. Always verify a signal on Deriv before trading. A browser tab must remain open and connected for live scanning.</p>
+</main>
+<script>
+(() => {
+  const WS_URL = 'wss://api.derivws.com/trading/v1/options/ws/public';
+  const MAX_WATCH = 8;
+  let ws = null, symbols = [], selected = new Set(), states = new Map(), running = false;
+  let reqId = 10, reconnectTimer = null, buyTotal = 0, sellTotal = 0;
+  const $ = id => document.getElementById(id);
+  const send = obj => { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj)); };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function setStatus(text, on=false) {
+    $('statusText').textContent = text;
+    $('statusDot').className = 'dot' + (on ? ' on' : '');
+    $('connectionPill').textContent = on ? 'Connected' : 'Offline';
+  }
+  function connect() {
+    if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+    setStatus('Connecting to Deriv market data…');
+    try { ws = new WebSocket(WS_URL); } catch(e) { setStatus('Could not open connection'); return; }
+    ws.onopen = () => {
+      setStatus('Connected · loading available markets', true);
+      send({active_symbols:'brief', req_id:1});
+      if (running) beginScan();
+    };
+    ws.onmessage = ev => {
+      let d; try { d = JSON.parse(ev.data); } catch(e) { return; }
+      if (d.error) { setStatus('API: ' + d.error.message); return; }
+      if (d.msg_type === 'active_symbols') {
+        symbols = (d.active_symbols || []).filter(x => x && x.symbol && x.is_trading_suspended !== 1);
+        renderMarkets();
+        setStatus('Connected · ' + symbols.length + ' available markets', true);
+        if (running) beginScan();
+      }
+      if (d.msg_type === 'history' && d.echo_req && d.echo_req.ticks_history) {
+        const sym = d.echo_req.ticks_history, st = states.get(sym);
+        if (!st) return;
+        const candles = d.candles || [];
+        st.candles = candles.map(c => ({epoch:Number(c.epoch), close:Number(c.close)})).filter(c => Number.isFinite(c.close)).slice(-150);
+        st.ready = true;
+        updateResult(sym);
+      }
+      if (d.msg_type === 'tick' && d.tick) {
+        const sym = d.tick.symbol, st = states.get(sym);
+        if (!st) return;
+        const epoch = Number(d.tick.epoch), price = Number(d.tick.quote);
+        st.price = price;
+        const minute = Math.floor(epoch / 60) * 60;
+        const last = st.candles[st.candles.length-1];
+        if (!last || last.epoch !== minute) st.candles.push({epoch:minute, close:price});
+        else last.close = price;
+        if (st.candles.length > 180) st.candles.shift();
+        updateResult(sym);
+      }
+    };
+    ws.onerror = () => setStatus('Connection issue · retrying');
+    ws.onclose = () => {
+      setStatus('Disconnected');
+      if (running) reconnectTimer = setTimeout(() => { ws = null; connect(); }, 3000);
+    };
+  }
+  function marketCategory(s) {
+    const m = (s.market || '').toLowerCase(), sub = (s.submarket || '').toLowerCase(), name = (s.display_name || '').toLowerCase();
+    if (/forex/.test(m)) return 'forex';
+    if (/commodit/.test(m) || /gold|silver|oil|palladium|platinum/.test(name)) return 'commodities';
+    if (/crypto/.test(m) || /cryptocurrency/.test(sub)) return 'crypto';
+    if (/indices/.test(m) || /index/.test(sub)) return 'indices';
+    if (/synthetic|derived/.test(m) || /volatility|boom|crash|step|range|drift|jump|basket|daily/.test(name)) return 'synthetic';
+    return 'other';
+  }
+  function filteredSymbols() {
+    const cat = $('category').value, q = $('search').value.toLowerCase().trim();
+    return symbols.filter(s => (cat === 'all' || marketCategory(s) === cat) &&
+      (!q || (s.display_name+' '+s.symbol+' '+s.market+' '+s.submarket).toLowerCase().includes(q)));
+  }
+  function renderMarkets() {
+    const list = filteredSymbols();
+    $('marketList').innerHTML = list.length ? list.map(s => `<label class="market"><input type="checkbox" data-symbol="${esc(s.symbol)}" ${selected.has(s.symbol)?'checked':''}><span>${esc(s.display_name || s.symbol)}</span><small>${esc(s.symbol)}</small></label>`).join('') : '<p class="hint" style="padding:10px">No matching markets. Try another category or search.</p>';
+    $('selectedCount').textContent = selected.size + ' selected';
+    $('marketList').querySelectorAll('input[data-symbol]').forEach(cb => cb.addEventListener('change', () => {
+      if (cb.checked) {
+        if (selected.size >= MAX_WATCH) { cb.checked=false; alert('For reliable iPhone scanning, select up to '+MAX_WATCH+' markets at a time.'); return; }
+        selected.add(cb.dataset.symbol);
+      } else selected.delete(cb.dataset.symbol);
+      $('selectedCount').textContent = selected.size + ' selected';
+    }));
+  }
+  function ema(values, period) {
+    if (values.length < period) return null;
+    const k=2/(period+1); let v=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+    for(let i=period;i<values.length;i++) v=values[i]*k+v*(1-k);
+    return v;
+  }
+  function rsi(values, period=14) {
+    if(values.length < period+1) return null;
+    let gains=0, losses=0;
+    for(let i=values.length-period;i<values.length;i++){const d=values[i]-values[i-1]; if(d>0) gains+=d; else losses-=d;}
+    if(losses===0) return 100;
+    return 100-(100/(1+gains/losses));
+  }
+  function macd(values) {
+    if(values.length < 35) return null;
+    const line=[];
+    for(let i=25;i<values.length;i++) {
+      const a=ema(values.slice(0,i+1),12), b=ema(values.slice(0,i+1),26);
+      if(a!==null&&b!==null) line.push(a-b);
+    }
+    if(line.length<9) return null;
+    const sig=ema(line,9);
+    return {line:line[line.length-1], signal:sig};
+  }
+  function calc(st) {
+    const vals=st.candles.map(c=>c.close);
+    if(vals.length<35) return null;
+    const fast=ema(vals,9), slow=ema(vals,21), mom=rsi(vals,14), m=macd(vals);
+    if(mom===null||!m) return null;
+    let signal='WAIT';
+    if(fast>slow && mom>50 && m.line>m.signal) signal='BUY';
+    if(fast<slow && mom<50 && m.line<m.signal) signal='SELL';
+    return {signal, rsi:mom, trend:fast>slow?'Bullish':fast<slow?'Bearish':'Flat'};
+  }
+  function beginScan() {
+    if (!ws || ws.readyState !== WebSocket.OPEN) { connect(); return; }
+    if (!symbols.length) { setStatus('Waiting for market list…'); return; }
+    if (!selected.size) { setStatus('Select at least one market first', true); return; }
+    states.clear();
+    [...selected].forEach(sym => {
+      states.set(sym,{candles:[],price:null,ready:false,lastSignal:'WAIT'});
+      send({ticks_history:sym,count:100,end:'latest',style:'candles',granularity:60,req_id:++reqId});
+      send({ticks:sym,subscribe:1,req_id:++reqId});
+    });
+    running=true; setStatus('Scanning ' + selected.size + ' market(s)',true);
+    renderResults();
+  }
+  function stopScan() {
+    running=false; clearTimeout(reconnectTimer);
+    if(ws&&ws.readyState===WebSocket.OPEN) send({forget_all:'ticks'});
+    states.clear(); setStatus('Scanner stopped',!!(ws&&ws.readyState===WebSocket.OPEN));
+    $('liveCount').textContent='0';
+  }
+  function addSignal(sym, sig, price, rsiVal) {
+    const st=states.get(sym); if(!st || sig==='WAIT' || sig===st.lastSignal) return;
+    st.lastSignal=sig;
+    if(sig==='BUY') buyTotal++; else sellTotal++;
+    $('buyCount').textContent=buyTotal; $('sellCount').textContent=sellTotal;
+    const s=symbols.find(x=>x.symbol===sym), name=s?(s.display_name||sym):sym;
+    const time=new Date().toLocaleTimeString();
+    const item=document.createElement('div'); item.className='history-item';
+    item.innerHTML=`<span><b class="${sig==='BUY'?'buy':'sell'}">${sig}</b> · ${esc(name)}<br><span class="muted">${time} · RSI ${rsiVal.toFixed(1)}</span></span><b>${price}</b>`;
+    if($('history').querySelector('.hint')) $('history').innerHTML='';
+    $('history').prepend(item);
+    while($('history').children.length>30) $('history').lastChild.remove();
+    $('latestSignal').textContent=sig; $('latestSignal').className=sig==='BUY'?'buy':'sell';
+    $('latestDetail').textContent=name+' · '+time+' · Price '+price+' · RSI '+rsiVal.toFixed(1);
+    if(navigator.vibrate) navigator.vibrate(100);
+  }
+  function updateResult(sym) {
+    const st=states.get(sym); if(!st) return;
+    const result=calc(st);
+    if(result) addSignal(sym,result.signal,st.price??st.candles.at(-1)?.close,result.rsi);
+    renderResults();
+  }
+  function renderResults() {
+    const rows=[...states.entries()].map(([sym,st])=>{
+      const s=symbols.find(x=>x.symbol===sym), r=calc(st);
+      const sig=r?r.signal:'WAIT';
+      return `<tr><td>${esc(s?.display_name||sym)}</td><td>${st.price===null?'—':esc(st.price)}</td><td>${r?r.rsi.toFixed(1):'—'}</td><td>${r?esc(r.trend):'Loading'}</td><td><span class="tag ${sig.toLowerCase()}">${sig}</span></td></tr>`;
+    });
+    $('results').innerHTML=rows.length?rows.join(''):'<tr><td colspan="5" class="muted">No markets scanned yet.</td></tr>';
+    $('liveCount').textContent=states.size;
+  }
+  $('category').addEventListener('change',renderMarkets);
+  $('search').addEventListener('input',renderMarkets);
+  $('selectVisible').addEventListener('click',()=>{filteredSymbols().forEach(s=>{if(selected.size<MAX_WATCH)selected.add(s.symbol)});renderMarkets();});
+  $('clearSelected').addEventListener('click',()=>{selected.clear();renderMarkets();});
+  $('startBtn').addEventListener('click',()=>{if(!ws||ws.readyState!==WebSocket.OPEN)connect(); running=true; setTimeout(()=>{if(symbols.length)beginScan();},700);});
+  $('stopBtn').addEventListener('click',stopScan);
+  $('clearHistory').addEventListener('click',()=>{$('history').innerHTML='<p class="hint">Your detected signals will appear here.</p>';buyTotal=0;sellTotal=0;$('buyCount').textContent='0';$('sellCount').textContent='0';});
+  connect();
+})();
+</script>
+</body>
+</html>
